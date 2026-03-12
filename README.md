@@ -13,9 +13,12 @@ An AI agent that breaks down complex tasks, executes them step-by-step using too
 
 ## Tech Stack
 
-- **Frontend:** Next.js 14 (App Router), TypeScript
+- **Frontend:** Next.js 14 (App Router), TypeScript, Tailwind CSS
 - **AI:** Claude Haiku via OpenRouter
-- **Agent Framework:** OpenAI tool calling (function calling)
+- **Agent:** OpenAI tool calling (function calling) + multi-step reasoning loop
+- **Streaming:** Server-Sent Events (SSE) — real-time step-by-step updates
+- **State Management:** React hooks (useState, useReducer)
+- **Icons:** Lucide React
 - **Deployment:** Vercel
 
 ## How It Works
