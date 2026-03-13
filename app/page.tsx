@@ -157,7 +157,7 @@ export default function Home() {
       }} />
 
       <div style={{
-        maxWidth: 1000,
+        maxWidth: 1100,
         margin: '0 auto',
         padding: '0 2rem 4rem',
         position: 'relative',
@@ -240,11 +240,23 @@ export default function Home() {
           </p>
         </div>
 
-        {/* Task Input */}
-        <TaskInput onSubmit={handleSubmit} isRunning={isRunning} />
+        {/* 主体布局：左侧输入，右侧时间轴 */}
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: '360px 1fr',
+          gap: '2rem',
+          alignItems: 'start',
+        }}>
+          {/* 左侧：任务输入 */}
+          <div style={{ position: 'sticky', top: '2rem' }}>
+            <TaskInput onSubmit={handleSubmit} isRunning={isRunning} />
+          </div>
 
-        {/* Agent Timeline */}
-        <AgentTimeline steps={steps} isRunning={isRunning} />
+          {/* 右侧：Agent 执行时间轴 */}
+          <div>
+            <AgentTimeline steps={steps} isRunning={isRunning} />
+          </div>
+        </div>
       </div>
 
       <style>{`

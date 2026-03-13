@@ -45,7 +45,7 @@ export default function AgentTimeline({ steps, isRunning }: Props) {
             {/* 时间轴容器 */}
             <div style={{ position: 'relative' }}>
                 {/* 左侧竖线 */}
-                <div style={{ position: 'absolute', left: 15, top: 0, bottom: 0, width: 1, background: 'var(--border)' }}>
+                <div style={{ position: 'absolute', left: 15, top: 0, bottom: 0, width: '100%', background: 'var(--border)' }}>
                     {steps.map((step, i) => (
                         <div key={i} style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
                             {/* 时间轴节点图标 */}
@@ -98,7 +98,9 @@ export default function AgentTimeline({ steps, isRunning }: Props) {
                                 )}
                                 {/* 工具调用步骤 */}
                                 {step.type === 'tool' && step.toolResult && (
-                                    <ToolCallCard toolResult={step.toolResult} />
+                                    <div style={{ width: '100%' }}>
+                                        <ToolCallCard toolResult={step.toolResult} />
+                                    </div>
                                 )}
                                 {/* 最终答案 */}
                                 {step.type === 'final' && step.content && (

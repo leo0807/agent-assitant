@@ -44,6 +44,7 @@ export default function ToolCallCard({ toolResult }: Props) {
             borderRadius: 10,
             padding: '1rem',
             animation: 'fadeUp 0.3s ease both',
+            width: '100%',
         }}>
             {/* 工具名称 + 状态图标 */}
             <div style={{
