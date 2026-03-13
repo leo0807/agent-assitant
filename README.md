@@ -2,7 +2,7 @@
 
 An AI agent that breaks down complex tasks, executes them step-by-step using tools, and visualizes the entire process in real time.
 
-**Live Demo:** (coming soon)
+**Live Demo:** [agent-assistant-sable.vercel.app](https://agent-assistant-sable.vercel.app)
 
 ## Features
 
