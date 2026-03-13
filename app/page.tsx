@@ -1,65 +1,262 @@
-import Image from "next/image";
+'use client';
+
+import { useState } from 'react';
+import TaskInput from '@/components/TaskInput';
+import AgentTimeline, { AgentStep } from '@/components/AgentTimeline';
+import { ToolResult } from '@/lib/tools';
 
 export default function Home() {
+  const [steps, setSteps] = useState<AgentStep[]>([]);
+  const [isRunning, setIsRunning] = useState(false);
+
+  const handleSubmit = async (task: string) => {
+    // 重置上一次的执行结果
+    setSteps([]);
+    setIsRunning(true);
+
+    try {
+      const res = await fetch('/api/agent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ task }),
+      });
+
+      if (!res.ok || !res.body) throw new Error('Agent request failed');
+
+      // 用 ReadableStream 读取 SSE 数据
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        // 把二进制数据解码成字符串，加入缓冲区
+        buffer += decoder.decode(value, { stream: true });
+
+        // SSE 每条消息以 \n\n 结尾，按此分割
+        const lines = buffer.split('\n\n');
+
+        // 最后一个可能是不完整的消息，留在缓冲区
+        buffer = lines.pop() ?? '';
+
+        for (const line of lines) {
+          // SSE 格式是 "data: {...}"，去掉前缀取 JSON 部分
+          if (!line.startsWith('data: ')) continue;
+          const raw = line.slice(6);
+
+          try {
+            const event = JSON.parse(raw);
+            handleEvent(event);
+          } catch {
+            // 忽略解析失败的行
+          }
+        }
+      }
+    } catch (err) {
+      setSteps(prev => [...prev, {
+        type: 'final',
+        content: err instanceof Error ? err.message : 'Something went wrong.',
+      }]);
+    } finally {
+      setIsRunning(false);
+    }
+  };
+
+  // 根据 SSE 事件类型更新 UI 状态
+  const handleEvent = (event: {
+    type: string;
+    iteration?: number;
+    toolCallId?: string;
+    tool?: string;
+    input?: Record<string, string>;
+    output?: string;
+    status?: ToolResult['status'];
+    content?: string;
+    message?: string;
+  }) => {
+    switch (event.type) {
+      // Agent 开始新一轮思考
+      case 'thinking':
+        setSteps(prev => [...prev, {
+          type: 'thinking',
+          iteration: event.iteration,
+        }]);
+        break;
+
+      // 工具开始执行，先显示 running 状态
+      case 'tool_start':
+        setSteps(prev => [...prev, {
+          type: 'tool',
+          toolResult: {
+            tool: event.tool!,
+            input: event.input!,
+            output: '',
+            status: 'running',
+          },
+        }]);
+        break;
+
+      // 工具执行完成，找到对应的 running 卡片更新它
+      case 'tool_end':
+        setSteps(prev => {
+          // 从后往前找最近一个同名的 running 工具，更新其状态
+          const updated = [...prev];
+          for (let i = updated.length - 1; i >= 0; i--) {
+            const step = updated[i];
+            if (
+              step.type === 'tool' &&
+              step.toolResult?.tool === event.tool &&
+              step.toolResult?.status === 'running'
+            ) {
+              updated[i] = {
+                ...step,
+                toolResult: {
+                  tool: event.tool!,
+                  input: event.input!,
+                  output: event.output!,
+                  status: event.status!,
+                },
+              };
+              break;
+            }
+          }
+          return updated;
+        });
+        break;
+
+      // 任务完成，显示最终答案
+      case 'final':
+        setSteps(prev => [...prev, {
+          type: 'final',
+          content: event.content,
+        }]);
+        break;
+
+      // 发生错误
+      case 'error':
+        setSteps(prev => [...prev, {
+          type: 'final',
+          content: `Error: ${event.message}`,
+        }]);
+        break;
+    }
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <main>
+      {/* 背景光晕 */}
+      <div style={{
+        position: 'fixed', inset: 0,
+        background: `
+          radial-gradient(ellipse 50% 40% at 0% 0%, rgba(108,99,255,0.07) 0%, transparent 60%),
+          radial-gradient(ellipse 40% 50% at 100% 100%, rgba(67,232,176,0.05) 0%, transparent 60%)
+        `,
+        pointerEvents: 'none', zIndex: 0,
+      }} />
+
+      <div style={{
+        maxWidth: 800,
+        margin: '0 auto',
+        padding: '0 2rem 4rem',
+        position: 'relative',
+        zIndex: 1,
+      }}>
+        {/* Header */}
+        <header style={{
+          padding: '2rem 0 1rem',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          borderBottom: '1px solid var(--border)',
+          marginBottom: '3rem',
+        }}>
+          <div style={{
+            fontFamily: 'Syne, sans-serif',
+            fontWeight: 800,
+            fontSize: '1.3rem',
+            letterSpacing: '-0.02em',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+          }}>
+            <div style={{
+              width: 8, height: 8,
+              background: 'var(--accent)',
+              borderRadius: '50%',
+              animation: 'pulse 2s ease-in-out infinite',
+            }} />
+            Agent Assistant
+          </div>
+          <div style={{
+            fontFamily: 'DM Mono, monospace',
+            fontSize: '0.65rem',
+            padding: '0.25rem 0.75rem',
+            border: '1px solid var(--border)',
+            borderRadius: 100,
+            color: 'var(--muted)',
+            letterSpacing: '0.08em',
+            textTransform: 'uppercase',
+          }}>
+            ReAct Agent
+          </div>
+        </header>
+
+        {/* Hero */}
+        <div style={{ marginBottom: '2.5rem', animation: 'fadeUp 0.5s ease both' }}>
+          <div style={{
+            fontFamily: 'DM Mono, monospace',
+            fontSize: '0.7rem',
+            color: 'var(--accent)',
+            letterSpacing: '0.15em',
+            textTransform: 'uppercase',
+            marginBottom: '0.8rem',
+          }}>
+            ⚡ Multi-step reasoning + tool use
+          </div>
+          <h1 style={{
+            fontFamily: 'Syne, sans-serif',
+            fontSize: 'clamp(1.8rem, 4vw, 3rem)',
+            fontWeight: 800,
+            letterSpacing: '-0.03em',
+            lineHeight: 1.1,
+            marginBottom: '0.6rem',
+          }}>
+            Give the agent a <span style={{
+              background: 'linear-gradient(135deg, var(--accent), var(--accent3))',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+            }}>complex task</span>
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p style={{
+            color: 'var(--muted)',
+            fontSize: '0.95rem',
+            fontWeight: 300,
+            lineHeight: 1.7,
+          }}>
+            Watch the agent break it down, call tools, and synthesize a final answer —
+            all in real time.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+
+        {/* Task Input */}
+        <TaskInput onSubmit={handleSubmit} isRunning={isRunning} />
+
+        {/* Agent Timeline */}
+        <AgentTimeline steps={steps} isRunning={isRunning} />
+      </div>
+
+      <style>{`
+        @keyframes fadeUp {
+          from { opacity: 0; transform: translateY(16px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulse {
+          0%, 100% { opacity: 1; transform: scale(1); }
+          50% { opacity: 0.5; transform: scale(0.8); }
+        }
+      `}</style>
+    </main>
   );
 }
