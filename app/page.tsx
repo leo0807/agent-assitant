@@ -27,10 +27,11 @@ export default function Home() {
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let buffer = '';
+      let finished = false;
 
       while (true) {
         const { done, value } = await reader.read();
-        if (done) break;
+        if (done || finished) break;
 
         // 把二进制数据解码成字符串，加入缓冲区
         buffer += decoder.decode(value, { stream: true });
@@ -49,6 +50,11 @@ export default function Home() {
           try {
             const event = JSON.parse(raw);
             handleEvent(event);
+            // 收到 final 或 error 就停止读取
+            if (event.type === 'final' || event.type === 'error') {
+              finished = true;
+              break;
+            }
           } catch {
             // 忽略解析失败的行
           }

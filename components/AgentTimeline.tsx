@@ -5,12 +5,11 @@ import { Brain, CheckCircle, Loader2 } from "lucide-react";
 import ToolCallCard from "./ToolCallCard";
 import { ToolResult } from "@/lib/tools";
 
-// Agent 执行过程中每一步数据结构
 export interface AgentStep {
     type: 'thinking' | 'tool' | 'final';
-    content?: string;           // 最终答案的文字内容
-    toolResult?: ToolResult;    // 工具调用的详细信息
-    iteration?: number;         // 执行轮次
+    content?: string;
+    toolResult?: ToolResult;
+    iteration?: number;
 }
 
 interface Props {
@@ -20,8 +19,10 @@ interface Props {
 
 export default function AgentTimeline({ steps, isRunning }: Props) {
     if (!steps.length && !isRunning) return null;
+
     return (
         <div style={{ marginTop: '2rem', animation: 'fadeUp 0.4s ease both' }}>
+            {/* 标题栏 */}
             <div style={{
                 fontFamily: 'JetBrains Mono, monospace',
                 fontSize: '0.65rem',
@@ -35,27 +36,34 @@ export default function AgentTimeline({ steps, isRunning }: Props) {
             }}>
                 Agent Execution
                 <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
-                {
-                    isRunning && (
-                        <Loader2 size={12} color="var(--accent)" style={{ animation: 'spin 1s linear infinite' }} />
-                    )
-                }
+                {isRunning && (
+                    <Loader2 size={12} color="var(--accent)" style={{ animation: 'spin 1s linear infinite' }} />
+                )}
             </div>
 
-            {/* 时间轴容器 */}
+            {/* 时间轴 */}
             <div style={{ position: 'relative' }}>
-                {/* 左侧竖线 */}
-                <div style={{ position: 'absolute', left: 15, top: 0, bottom: 0, width: '100%', background: 'var(--border)' }}>
+                {/* 左侧竖线，独立元素不包裹内容 */}
+                <div style={{
+                    position: 'absolute',
+                    left: 15,
+                    top: 0,
+                    bottom: 0,
+                    width: 1,
+                    background: 'var(--border)',
+                }} />
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                     {steps.map((step, i) => (
                         <div key={i} style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
-                            {/* 时间轴节点图标 */}
+
+                            {/* 时间轴节点 */}
                             <div style={{
-                                width: 30,
-                                height: 30,
+                                width: 30, height: 30,
                                 borderRadius: '50%',
                                 background: 'var(--surface)',
                                 border: `1px solid ${step.type === 'final' ? '#43e8b0' :
-                                    step.type === 'thinking' ? 'var(--accent)' : 'var(--border)'
+                                        step.type === 'thinking' ? 'var(--accent)' : 'var(--border)'
                                     }`,
                                 display: 'flex',
                                 alignItems: 'center',
@@ -63,26 +71,17 @@ export default function AgentTimeline({ steps, isRunning }: Props) {
                                 flexShrink: 0,
                                 zIndex: 1,
                             }}>
-                                {step.type === 'thinking' && (
-                                    <Brain size={13} color="var(--accent)" />
-                                )}
+                                {step.type === 'thinking' && <Brain size={13} color="var(--accent)" />}
                                 {step.type === 'tool' && (
-                                    <div style={{
-                                        width: 8, height: 8,
-                                        borderRadius: '50%',
-                                        background: 'var(--muted)',
-                                    }} />
+                                    <div style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--muted)' }} />
                                 )}
-                                {step.type === 'final' && (
-                                    <CheckCircle size={13} color="#43e8b0" />
-                                )}
+                                {step.type === 'final' && <CheckCircle size={13} color="#43e8b0" />}
                             </div>
 
                             {/* 步骤内容 */}
-                            <div style={{
-                                flex: 1,
-                                paddingTop: 4,
-                            }}>
+                            <div style={{ flex: 1, paddingTop: 4 }}>
+
+                                {/* 思考步骤 - 静态显示，不旋转 */}
                                 {step.type === 'thinking' && (
                                     <div style={{
                                         fontFamily: 'JetBrains Mono, monospace',
@@ -91,17 +90,19 @@ export default function AgentTimeline({ steps, isRunning }: Props) {
                                         display: 'flex',
                                         alignItems: 'center',
                                         gap: '0.4rem',
+                                        paddingTop: '0.4rem',
                                     }}>
-                                        <Loader2 size={11} style={{ animation: 'spin 1s linear infinite' }} />
                                         Thinking... (iteration {(step.iteration ?? 0) + 1})
                                     </div>
                                 )}
-                                {/* 工具调用步骤 */}
+
+                                {/* 工具调用 */}
                                 {step.type === 'tool' && step.toolResult && (
                                     <div style={{ width: '100%' }}>
                                         <ToolCallCard toolResult={step.toolResult} />
                                     </div>
                                 )}
+
                                 {/* 最终答案 */}
                                 {step.type === 'final' && step.content && (
                                     <div style={{
@@ -143,15 +144,14 @@ export default function AgentTimeline({ steps, isRunning }: Props) {
                         </div>
                     ))}
 
-                    {/* 正在运行时显示加载节点 */}
+                    {/* 运行中加载节点 */}
                     {isRunning && (
                         <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
                             <div style={{
-                                width: 30,
-                                height: 30,
+                                width: 30, height: 30,
                                 borderRadius: '50%',
                                 background: 'var(--surface)',
-                                border: `1px solid ${'var(--border)'}`,
+                                border: '1px solid var(--border)',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
@@ -161,7 +161,7 @@ export default function AgentTimeline({ steps, isRunning }: Props) {
                                 <Loader2 size={13} color="var(--muted)" style={{ animation: 'spin 1s linear infinite' }} />
                             </div>
                             <div style={{
-                                fontFamily: 'DM Mono monospace',
+                                fontFamily: 'JetBrains Mono, monospace',
                                 fontSize: '0.72rem',
                                 color: 'var(--muted)',
                             }}>
@@ -171,16 +171,16 @@ export default function AgentTimeline({ steps, isRunning }: Props) {
                     )}
                 </div>
             </div>
-            <style>{`
-                @keyframes fadeUp {
-                    from { opacity: 0; transform: translateY(12px); }
-                    to { opacity: 1; transform: translateY(0); }
-                }
 
-                @keyframes spin {
-                    to { transform: rotate(360deg); }
-                }
-            `}</style>
+            <style>{`
+        @keyframes fadeUp {
+          from { opacity: 0; transform: translateY(12px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes spin {
+          to { transform: rotate(360deg); }
+        }
+      `}</style>
         </div>
     );
 }
