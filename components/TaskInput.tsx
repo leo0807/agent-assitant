@@ -41,7 +41,7 @@ export default function TaskInput({ onSubmit, isRunning }: Props) {
                 marginBottom: '1rem',
             }}>
                 <div style={{
-                    fontFamily: 'DM Mono, monospace',
+                    fontFamily: 'JetBrains Mono, monospace',
                     fontSize: '0.65rem',
                     letterSpacing: '0.12em',
                     textTransform: 'uppercase',
@@ -68,7 +68,7 @@ export default function TaskInput({ onSubmit, isRunning }: Props) {
                         border: '1px solid var(--border)',
                         borderRadius: 10,
                         color: 'var(--text)',
-                        fontFamily: 'DM Sans, sans-serif',
+                        fontFamily: 'Inter, sans-serif',
                         fontSize: '0.92rem',
                         lineHeight: 1.7,
                         padding: '0.8rem 1rem',
@@ -89,7 +89,7 @@ export default function TaskInput({ onSubmit, isRunning }: Props) {
                         color: 'white',
                         border: 'none',
                         borderRadius: 10,
-                        fontFamily: 'Syne, sans-serif',
+                        fontFamily: 'Space Grotesk, sans-serif',
                         fontWeight: 700,
                         fontSize: '0.95rem',
                         cursor: task.trim() && !isRunning ? 'pointer' : 'not-allowed',
@@ -108,7 +108,7 @@ export default function TaskInput({ onSubmit, isRunning }: Props) {
             {/* 示例任务 */}
             <div>
                 <div style={{
-                    fontFamily: 'DM Mono, monospace',
+                    fontFamily: 'JetBrains Mono, monospace',
                     fontSize: '0.62rem',
                     letterSpacing: '0.1em',
                     textTransform: 'uppercase',
@@ -133,7 +133,7 @@ export default function TaskInput({ onSubmit, isRunning }: Props) {
                                 color: 'var(--muted)',
                                 cursor: isRunning ? 'not-allowed' : 'pointer',
                                 transition: 'all 0.2s',
-                                fontFamily: 'DM Sans, sans-serif',
+                                fontFamily: 'Inter, sans-serif',
                                 lineHeight: 1.5,
                             }}
                             onMouseEnter={e => {

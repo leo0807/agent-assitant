@@ -57,7 +57,7 @@ export default function ToolCallCard({ toolResult }: Props) {
                     alignItems: 'center',
                     gap: '0.5rem',
                     color: config.color,
-                    fontFamily: 'DM Mono, monospace',
+                    fontFamily: 'JetBrains Mono, monospace',
                     fontSize: '0.72rem',
                     fontWeight: 500,
                 }}>
@@ -86,12 +86,12 @@ export default function ToolCallCard({ toolResult }: Props) {
                 padding: '0.5rem 0.7rem',
                 marginBottom: '0.6rem',
                 fontSize: '0.75rem',
-                fontFamily: 'DM Mono, monospace',
+                fontFamily: 'JetBrains Mono, monospace',
                 color: 'var(--muted)',
             }}>
                 {/* 显示第一个参数的值作为输入摘要 */}
-                → {Object.values(toolResult.input)[0]?.slice(0, 80)}
-                {(Object.values(toolResult.input)[0]?.length ?? 0) > 80 ? '...' : ''}
+                → {Object.values(toolResult.input ?? {})[0]?.slice(0, 80)}
+                {(Object.values(toolResult.input ?? {})[0]?.length ?? 0) > 80 ? '...' : ''}
             </div>
 
             {/* 工具输出结果 */}

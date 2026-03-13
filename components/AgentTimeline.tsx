@@ -1,11 +1,12 @@
 'use client';
 
+import ReactMarkdown from 'react-markdown';
 import { Brain, CheckCircle, Loader2 } from "lucide-react";
 import ToolCallCard from "./ToolCallCard";
 import { ToolResult } from "@/lib/tools";
 
 // Agent 执行过程中每一步数据结构
-interface AgentStep {
+export interface AgentStep {
     type: 'thinking' | 'tool' | 'final';
     content?: string;           // 最终答案的文字内容
     toolResult?: ToolResult;    // 工具调用的详细信息
@@ -22,7 +23,7 @@ export default function AgentTimeline({ steps, isRunning }: Props) {
     return (
         <div style={{ marginTop: '2rem', animation: 'fadeUp 0.4s ease both' }}>
             <div style={{
-                fontFamily: 'DM Mono, monospace',
+                fontFamily: 'JetBrains Mono, monospace',
                 fontSize: '0.65rem',
                 letterSpacing: '0.12em',
                 textTransform: 'uppercase',
@@ -84,7 +85,7 @@ export default function AgentTimeline({ steps, isRunning }: Props) {
                             }}>
                                 {step.type === 'thinking' && (
                                     <div style={{
-                                        fontFamily: 'DM Mono, monospace',
+                                        fontFamily: 'JetBrains Mono, monospace',
                                         fontSize: '0.72rem',
                                         color: 'var(--accent)',
                                         display: 'flex',
@@ -103,28 +104,37 @@ export default function AgentTimeline({ steps, isRunning }: Props) {
                                 {step.type === 'final' && step.content && (
                                     <div style={{
                                         background: 'var(--surface)',
-                                        border: '1px solid rgba(67,232,176,0.3)',
+                                        border: '1px solid rgba(16,185,129,0.3)',
                                         borderRadius: 12,
-                                        padding: '1.2rem',
+                                        padding: '1.5rem',
                                     }}>
                                         <div style={{
-                                            fontFamily: 'DM Mono, monospace',
+                                            fontFamily: 'JetBrains Mono, monospace',
                                             fontSize: '0.65rem',
-                                            color: '#43e8b0',
+                                            color: 'var(--accent3)',
                                             letterSpacing: '0.1em',
                                             textTransform: 'uppercase',
-                                            marginBottom: '0.8rem',
+                                            marginBottom: '1rem',
                                         }}>
                                             Final Answer
                                         </div>
-                                        {/* 把换行符转成段落显示 */}
-                                        {step.content.split('\n').map((line, j) => (
-                                            line.trim() ? (
-                                                <p key={j} style={{ margin: '0.4rem', fontSize: '0.88rem', color: 'var(--text)', lineHeight: 1.8 }}>
-                                                    {line}
-                                                </p>
-                                            ) : <br key={j} />
-                                        ))}
+                                        <div style={{ fontSize: '0.88rem', lineHeight: 1.8, color: 'var(--text)' }}>
+                                            <ReactMarkdown
+                                                components={{
+                                                    h1: ({ children }) => <h1 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: '1.2rem', fontWeight: 700, margin: '1rem 0 0.5rem' }}>{children}</h1>,
+                                                    h2: ({ children }) => <h2 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: '1rem', fontWeight: 700, margin: '1rem 0 0.5rem', color: 'var(--accent)' }}>{children}</h2>,
+                                                    h3: ({ children }) => <h3 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: '0.9rem', fontWeight: 600, margin: '0.8rem 0 0.4rem', color: 'var(--accent3)' }}>{children}</h3>,
+                                                    p: ({ children }) => <p style={{ marginBottom: '0.6rem' }}>{children}</p>,
+                                                    ul: ({ children }) => <ul style={{ paddingLeft: '1.2rem', marginBottom: '0.6rem' }}>{children}</ul>,
+                                                    ol: ({ children }) => <ol style={{ paddingLeft: '1.2rem', marginBottom: '0.6rem' }}>{children}</ol>,
+                                                    li: ({ children }) => <li style={{ marginBottom: '0.3rem' }}>{children}</li>,
+                                                    strong: ({ children }) => <strong style={{ color: 'var(--accent)', fontWeight: 600 }}>{children}</strong>,
+                                                    code: ({ children }) => <code style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.8rem', background: 'var(--surface2)', padding: '0.1rem 0.4rem', borderRadius: 4 }}>{children}</code>,
+                                                }}
+                                            >
+                                                {step.content}
+                                            </ReactMarkdown>
+                                        </div>
                                     </div>
                                 )}
                             </div>

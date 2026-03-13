@@ -149,15 +149,15 @@ export default function Home() {
       {/* 背景光晕 */}
       <div style={{
         position: 'fixed', inset: 0,
-        background: `
-          radial-gradient(ellipse 50% 40% at 0% 0%, rgba(108,99,255,0.07) 0%, transparent 60%),
-          radial-gradient(ellipse 40% 50% at 100% 100%, rgba(67,232,176,0.05) 0%, transparent 60%)
+        background: `  
+        radial-gradient(ellipse 50% 40% at 0% 0%, rgba(245,158,11,0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 50% at 100% 100%, rgba(16,185,129,0.05) 0%, transparent 60%)
         `,
         pointerEvents: 'none', zIndex: 0,
       }} />
 
       <div style={{
-        maxWidth: 800,
+        maxWidth: 1000,
         margin: '0 auto',
         padding: '0 2rem 4rem',
         position: 'relative',
@@ -173,7 +173,7 @@ export default function Home() {
           marginBottom: '3rem',
         }}>
           <div style={{
-            fontFamily: 'Syne, sans-serif',
+            fontFamily: 'Space Grotesk, sans-serif',
             fontWeight: 800,
             fontSize: '1.3rem',
             letterSpacing: '-0.02em',
@@ -190,7 +190,7 @@ export default function Home() {
             Agent Assistant
           </div>
           <div style={{
-            fontFamily: 'DM Mono, monospace',
+            fontFamily: 'JetBrains Mono, monospace',
             fontSize: '0.65rem',
             padding: '0.25rem 0.75rem',
             border: '1px solid var(--border)',
@@ -206,7 +206,7 @@ export default function Home() {
         {/* Hero */}
         <div style={{ marginBottom: '2.5rem', animation: 'fadeUp 0.5s ease both' }}>
           <div style={{
-            fontFamily: 'DM Mono, monospace',
+            fontFamily: 'JetBrains Mono, monospace',
             fontSize: '0.7rem',
             color: 'var(--accent)',
             letterSpacing: '0.15em',
@@ -216,7 +216,7 @@ export default function Home() {
             ⚡ Multi-step reasoning + tool use
           </div>
           <h1 style={{
-            fontFamily: 'Syne, sans-serif',
+            fontFamily: 'Space Grotesk, sans-serif',
             fontSize: 'clamp(1.8rem, 4vw, 3rem)',
             fontWeight: 800,
             letterSpacing: '-0.03em',
@@ -224,7 +224,7 @@ export default function Home() {
             marginBottom: '0.6rem',
           }}>
             Give the agent a <span style={{
-              background: 'linear-gradient(135deg, var(--accent), var(--accent3))',
+              background: 'linear-gradient(135deg, #f59e0b, #ef4444)',
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
             }}>complex task</span>
